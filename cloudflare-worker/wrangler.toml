@@ -1,11 +1,12 @@
-name = "mitv-cloud-remote"
+name = "homecontrol-kidguard"
 main = "worker.js"
 compatibility_date = "2024-11-01"
-routes = [
-  { pattern = "tv.tqd.me", custom_domain = true }
-]
 
 [[d1_databases]]
 binding = "tqd_parental_db"
 database_name = "tqd-parental-db"
-database_id = "f567e15b-e0af-40e9-a158-82cabd550498"
+database_id = "5fc637ed-177c-40d2-94b9-6ba7c1c60d23"
+
+[vars]
+PUBLIC_BASE_URL = "https://homecontrol-kidguard.bachhungdoan.workers.dev"
+GITHUB_RAW_BASE = "https://raw.githubusercontent.com/banderas0801/tqd-tv/main/releases"

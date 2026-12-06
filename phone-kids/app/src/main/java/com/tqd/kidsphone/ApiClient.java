@@ -19,7 +19,7 @@ import java.util.List;
  */
 public final class ApiClient {
 
-    public static final String BASE_URL = "https://tv.tqd.me";
+    public static final String BASE_URL = "https://homecontrol-kidguard.bachhungdoan.workers.dev";
 
     private ApiClient() {}
 
