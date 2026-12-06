@@ -292,7 +292,7 @@ public final class MainActivity extends Activity {
         LinearLayout titleBox = new LinearLayout(this);
         titleBox.setOrientation(LinearLayout.VERTICAL);
         headerTitleView = new TextView(this);
-        headerTitleView.setText("🛡️ TQD KidGuard");
+        headerTitleView.setText("🛡️ BHD KidGuard");
         headerTitleView.setTextColor(Color.WHITE);
         headerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
         headerTitleView.setTypeface(Typeface.DEFAULT_BOLD);
@@ -372,7 +372,7 @@ public final class MainActivity extends Activity {
             Intent si = new Intent(this, KidsGuardService.class);
             si.setAction(KidsGuardService.ACTION_SYNC_NOW);
             startGuardServiceWithIntent(si);
-            Toast.makeText(this, "Đang đồng bộ với tv.tqd.me...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Đang đồng bộ với BHD KidGuard...", Toast.LENGTH_SHORT).show();
         });
         LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         sbLp.leftMargin = dp(6);
@@ -634,7 +634,7 @@ public final class MainActivity extends Activity {
 
     private void openQuizActivity(String subject) {
         if (!store.isPaired()) {
-            Toast.makeText(this, "Máy chưa ghép nối trên tv.tqd.me!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Máy chưa ghép nối trên BHD KidGuard!", Toast.LENGTH_SHORT).show();
             return;
         }
         Intent i = new Intent(this, QuizActivity.class);
@@ -644,7 +644,7 @@ public final class MainActivity extends Activity {
 
     private void openHomeworkCamera(long rewardId, String title) {
         if (!store.isPaired()) {
-            Toast.makeText(this, "Máy chưa ghép nối trên tv.tqd.me!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Máy chưa ghép nối trên BHD KidGuard!", Toast.LENGTH_SHORT).show();
             return;
         }
         Intent i = new Intent(this, HomeworkCameraActivity.class);
@@ -665,7 +665,7 @@ public final class MainActivity extends Activity {
         String childName = store.getChildName();
         String childAvatar = store.getChildAvatar();
         String ownerAvatar = store.getOwnerAvatar();
-        headerTitleView.setText(!childName.isEmpty() ? ("👋 " + childName) : "🛡️ TQD KidGuard");
+        headerTitleView.setText(!childName.isEmpty() ? ("👋 " + childName) : "🛡️ BHD KidGuard");
         AvatarHelper.bind(
                 headerAvatarView,
                 this,
@@ -682,7 +682,7 @@ public final class MainActivity extends Activity {
 
         if (!paired) {
             pairBannerView.setVisibility(View.VISIBLE);
-            pairBannerView.setText("🔗 Mã ghép nối của máy: " + store.getPairingCode() + "\nMở https://tv.tqd.me trên máy bố mẹ để kết nối.");
+            pairBannerView.setText("🔗 Mã ghép nối của máy: " + store.getPairingCode() + "\nMở https://homecontrol-kidguard.bachhungdoan.workers.dev trên máy bố mẹ để kết nối.");
         } else if (!store.isSubscriptionActive()) {
             pairBannerView.setVisibility(View.VISIBLE);
             pairBannerView.setText("⚠️ Tài khoản bố mẹ đang hết hạn dùng thử / bản quyền — chế độ giới hạn đang tạm nghỉ.");
@@ -746,7 +746,7 @@ public final class MainActivity extends Activity {
                 btnUpdateNow.setText("⬆️ Cập nhật lên " + verLbl);
                 btnUpdateNow.setEnabled(true);
             }
-            updateStatusView.setText("🚀 Có phiên bản mới TQD KidGuard " + verLbl + "\n" + msgLine);
+            updateStatusView.setText("🚀 Có phiên bản mới BHD KidGuard " + verLbl + "\n" + msgLine);
         } else {
             updateCard.setVisibility(View.GONE);
         }
@@ -916,7 +916,7 @@ public final class MainActivity extends Activity {
             }
             if (p1.isEmpty() && p2.isEmpty()) {
                 buttons.add(makeBtn("📞 Gọi Bố / Mẹ", "#15803D", v ->
-                        Toast.makeText(this, "Bố mẹ hãy nhập SĐT trên tv.tqd.me nhé!", Toast.LENGTH_LONG).show()));
+                        Toast.makeText(this, "Bố mẹ hãy nhập SĐT trên BHD KidGuard nhé!", Toast.LENGTH_LONG).show()));
             }
         }
         if (store.isToolEnabled("pomodoro", true)) {
@@ -959,7 +959,7 @@ public final class MainActivity extends Activity {
 
     private void launchCallParent(String phone) {
         if (phone == null || phone.trim().isEmpty()) {
-            Toast.makeText(this, "Bố mẹ hãy nhập SĐT trên tv.tqd.me nhé!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Bố mẹ hãy nhập SĐT trên BHD KidGuard nhé!", Toast.LENGTH_LONG).show();
             return;
         }
         String clean = phone.trim();
@@ -1061,7 +1061,7 @@ public final class MainActivity extends Activity {
 
         if (visible.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("Chưa có ứng dụng nào được chọn mở. Bố mẹ có thể bật app trong tab Thống kê trên https://tv.tqd.me.");
+            empty.setText("Chưa có ứng dụng nào được chọn mở. Bố mẹ có thể bật app trong tab Thống kê trên https://homecontrol-kidguard.bachhungdoan.workers.dev.");
             empty.setTextColor(Color.parseColor("#94A3B8"));
             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             appsContainer.addView(empty);
@@ -1160,7 +1160,7 @@ public final class MainActivity extends Activity {
 
     private void openQuickRequestDialog() {
         if (!store.isPaired()) {
-            Toast.makeText(this, "Máy chưa ghép nối trên tv.tqd.me (mã: " + store.getPairingCode() + ")", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Máy chưa ghép nối trên BHD KidGuard (mã: " + store.getPairingCode() + ")", Toast.LENGTH_LONG).show();
             return;
         }
         long waitSec = 60L - (System.currentTimeMillis() - store.getLastRequestSentMs()) / 1000L;
@@ -1181,7 +1181,7 @@ public final class MainActivity extends Activity {
                     runOnUiThread(() -> Toast.makeText(
                             this,
                             (r != null && r.optBoolean("ok", false))
-                                    ? "⏳ Đã gửi yêu cầu! Chờ bố mẹ duyệt trên tv.tqd.me."
+                                    ? "⏳ Đã gửi yêu cầu! Chờ bố mẹ duyệt trên BHD KidGuard."
                                     : "⚠️ Không gửi được yêu cầu (kiểm tra mạng)",
                             Toast.LENGTH_LONG
                     ).show());
@@ -1246,7 +1246,7 @@ public final class MainActivity extends Activity {
             Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
             intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, KidDeviceAdminReceiver.getComponentName(this));
             intent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "Ngăn tự ý gỡ TQD KidGuard khi chưa có mã PIN của bố mẹ.");
+                    "Ngăn tự ý gỡ BHD KidGuard khi chưa có mã PIN của bố mẹ.");
             startActivity(intent);
         } catch (Throwable e) {
             Toast.makeText(this, "Không mở được cài đặt Quản trị thiết bị", Toast.LENGTH_SHORT).show();
@@ -1257,7 +1257,7 @@ public final class MainActivity extends Activity {
         prepareSettingsBypass();
         new AlertDialog.Builder(this)
                 .setTitle("🛡️ Bật Chặn thoát tức thì (Trợ năng)")
-                .setMessage("TQD KidGuard chỉ đọc tên gói ứng dụng đang mở để chặn Cài đặt & thanh thông báo ngay lập tức — hoàn toàn không đọc nội dung, mật khẩu hay tin nhắn.\n\nTrong màn hình tiếp theo, hãy chọn 'TQD KidGuard — Chặn thoát tức thì' và gạt BẬT.")
+                .setMessage("BHD KidGuard chỉ đọc tên gói ứng dụng đang mở để chặn Cài đặt & thanh thông báo ngay lập tức — hoàn toàn không đọc nội dung, mật khẩu hay tin nhắn.\n\nTrong màn hình tiếp theo, hãy chọn 'BHD KidGuard — Chặn thoát tức thì' và gạt BẬT.")
                 .setPositiveButton("Mở Cài đặt Trợ năng", (d, w) -> {
                     prepareSettingsBypass();
                     try {
@@ -1274,7 +1274,7 @@ public final class MainActivity extends Activity {
         prepareSettingsBypass();
         new AlertDialog.Builder(this)
                 .setTitle("🔔 Bật nhận cuộc gọi Zalo khi khóa")
-                .setMessage("TQD KidGuard chỉ lắng nghe thông báo cuộc gọi đến của Zalo/Điện thoại để hiện nút Trả lời/Từ chối an toàn — không đọc tin nhắn.\n\nTrong màn hình tiếp theo, hãy bật 'TQD KidGuard — Nhận cuộc gọi Bố/Mẹ & Zalo'.")
+                .setMessage("BHD KidGuard chỉ lắng nghe thông báo cuộc gọi đến của Zalo/Điện thoại để hiện nút Trả lời/Từ chối an toàn — không đọc tin nhắn.\n\nTrong màn hình tiếp theo, hãy bật 'BHD KidGuard — Nhận cuộc gọi Bố/Mẹ & Zalo'.")
                 .setPositiveButton("Mở Cài đặt Thông báo", (d, w) -> {
                     prepareSettingsBypass();
                     try {
@@ -1352,7 +1352,7 @@ public final class MainActivity extends Activity {
                 .setTitle("🔓 Tắt Quyền Chống gỡ?")
                 .setMessage(isOwner
                         ? "Thiết bị đang bật Device Owner. Thao tác này sẽ tắt Lock Task, bỏ các giới hạn hệ thống và tắt quyền Quản trị để bạn bảo trì hoặc gỡ ứng dụng."
-                        : "Thao tác này sẽ tắt Quyền Quản trị thiết bị (Device Admin) để bạn bảo trì hoặc gỡ cài đặt TQD KidGuard.")
+                        : "Thao tác này sẽ tắt Quyền Quản trị thiết bị (Device Admin) để bạn bảo trì hoặc gỡ cài đặt BHD KidGuard.")
                 .setPositiveButton("Xác nhận tắt", (d, w) -> {
                     boolean ok = KidDeviceAdminReceiver.deactivateAdminForMaintenance(this);
                     refreshUi();
@@ -1494,7 +1494,7 @@ public final class MainActivity extends Activity {
         Intent pi = new Intent(this, KidsGuardService.class);
         pi.setAction(KidsGuardService.ACTION_ENTER_PARENT_MODE);
         startGuardServiceWithIntent(pi);
-        Toast.makeText(this, "👨‍👩‍👧 Đã về Màn hình Bố Mẹ! Chạm thông báo TQD KidGuard để bật lại Chế độ Trẻ em.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "👨‍👩‍👧 Đã về Màn hình Bố Mẹ! Chạm thông báo BHD KidGuard để bật lại Chế độ Trẻ em.", Toast.LENGTH_LONG).show();
         finish();
     }
 

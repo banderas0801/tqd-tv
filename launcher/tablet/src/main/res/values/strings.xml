@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TQD KidGuard Tablet</string>
-    <string name="a11y_label">TQD KidGuard — Chặn thoát tức thì</string>
+    <string name="app_name">BHD KidGuard Tablet</string>
+    <string name="a11y_label">BHD KidGuard — Chặn thoát tức thì</string>
     <string name="a11y_desc">Chỉ kiểm tra tên gói ứng dụng đang mở để chặn vào Cài đặt/gỡ ứng dụng trái phép trong Chế độ Trẻ em. Không đọc nội dung màn hình, tin nhắn hay thao tác bàn phím.</string>
-    <string name="device_admin_label">TQD KidGuard — Chống gỡ ứng dụng</string>
-    <string name="device_admin_desc">Bảo vệ TQD KidGuard khỏi bị trẻ tự ý gỡ bỏ và hỗ trợ chế độ Khóa Kiosk cho máy tính bảng.</string>
+    <string name="device_admin_label">BHD KidGuard — Chống gỡ ứng dụng</string>
+    <string name="device_admin_desc">Bảo vệ BHD KidGuard khỏi bị trẻ tự ý gỡ bỏ và hỗ trợ chế độ Khóa Kiosk cho máy tính bảng.</string>
 </resources>

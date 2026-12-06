@@ -46,9 +46,9 @@ const OEM_KIOSK_GUIDES = [
     label: "Samsung",
     title: "Samsung Galaxy / Tab (One UI)",
     steps: [
-      "Đặt TQD KidGuard làm Màn hình chính mặc định (Cài đặt → Ứng dụng → Ứng dụng mặc định → Màn hình chính).",
-      "Pin & Chạy nền: Cài đặt → Chăm sóc pin & thiết bị → Pin → Giới hạn sử dụng nền → Thêm TQD KidGuard vào 'Ứng dụng không bao giờ ngủ'.",
-      "Android 13+ cài file APK ngoài: mở Cài đặt → Ứng dụng → TQD KidGuard → bấm nút 3 chấm góc trên → 'Cho phép cài đặt bị hạn chế' trước khi bật Trợ năng (Cài đặt → Hỗ trợ → Ứng dụng đã cài đặt).",
+      "Đặt BHD KidGuard làm Màn hình chính mặc định (Cài đặt → Ứng dụng → Ứng dụng mặc định → Màn hình chính).",
+      "Pin & Chạy nền: Cài đặt → Chăm sóc pin & thiết bị → Pin → Giới hạn sử dụng nền → Thêm BHD KidGuard vào 'Ứng dụng không bao giờ ngủ'.",
+      "Android 13+ cài file APK ngoài: mở Cài đặt → Ứng dụng → BHD KidGuard → bấm nút 3 chấm góc trên → 'Cho phép cài đặt bị hạn chế' trước khi bật Trợ năng (Cài đặt → Hỗ trợ → Ứng dụng đã cài đặt).",
       "Tắt Edge Panel / Taskbar & DeX (Tính năng nâng cao → Bảng cạnh / Phòng thí nghiệm) hoặc bật Device Owner (Cấp 3) để khóa cứng toàn bộ."
     ],
     packages: "Gói hệ thống chặn: com.samsung.android.lool, com.samsung.android.forest, com.samsung.android.packageinstaller, com.sec.android.app.launcher, com.sec.android.app.desktoplauncher, com.samsung.android.app.appsedge, com.samsung.android.app.cocktailbarservice, com.sec.android.app.myfiles"
@@ -58,7 +58,7 @@ const OEM_KIOSK_GUIDES = [
     label: "Xiaomi",
     title: "Xiaomi / Redmi / POCO (MIUI & HyperOS)",
     steps: [
-      "Bắt buộc bật Tự khởi chạy (Autostart): Bảo mật (Security) → Quản lý ứng dụng → TQD KidGuard → Tự khởi chạy = BẬT.",
+      "Bắt buộc bật Tự khởi chạy (Autostart): Bảo mật (Security) → Quản lý ứng dụng → BHD KidGuard → Tự khởi chạy = BẬT.",
       "Tắt tiết kiệm pin: Thông tin ứng dụng → Tiết kiệm pin → Chọn 'Không hạn chế' (No restrictions), và khóa app trong màn Đa nhiệm (nhấn giữ thẻ → biểu tượng Ổ khóa).",
       "Bật thêm quyền 'Hiển thị cửa sổ bật lên khi chạy trong nền' và 'Cửa sổ nổi' để màn khóa hiện lên ngay lập tức.",
       "ADB Device Owner trên MIUI/HyperOS: bật cả 'Gỡ lỗi USB (Cài đặt bảo mật)' trong Tùy chọn nhà phát triển và tạm đăng xuất Mi Account / Google."
@@ -70,9 +70,9 @@ const OEM_KIOSK_GUIDES = [
     label: "OPPO / Realme",
     title: "OPPO / Realme / OnePlus (ColorOS)",
     steps: [
-      "Bật Tự khởi chạy & Chạy nền: Cài đặt → Quản lý ứng dụng → TQD KidGuard → Mức sử dụng pin → Cho phép hoạt động nền & Cho phép tự khởi chạy.",
+      "Bật Tự khởi chạy & Chạy nền: Cài đặt → Quản lý ứng dụng → BHD KidGuard → Mức sử dụng pin → Cho phép hoạt động nền & Cho phép tự khởi chạy.",
       "Khóa ứng dụng trong Đa nhiệm (kéo nhẹ thẻ ứng dụng xuống hoặc bấm menu 3 chấm → Khóa) và tắt Thanh bên thông minh (Smart Sidebar).",
-      "Đặt Home mặc định & bật Trợ năng: Cài đặt bổ sung → Trợ năng → Ứng dụng đã tải xuống → TQD KidGuard (Android 13+ bật 'Cho phép cài đặt bị hạn chế' nếu bị mờ).",
+      "Đặt Home mặc định & bật Trợ năng: Cài đặt bổ sung → Trợ năng → Ứng dụng đã tải xuống → BHD KidGuard (Android 13+ bật 'Cho phép cài đặt bị hạn chế' nếu bị mờ).",
       "ADB Device Owner trên ColorOS: bật 'Tắt giám sát quyền' (Disable permission monitoring) ở cuối Tùy chọn nhà phát triển."
     ],
     packages: "Gói hệ thống chặn: com.coloros.safecenter, com.oplus.safecenter, com.coloros.securitypermission, com.oplus.securitypermission, com.oppo.launcher, com.coloros.smartsidebar, com.oplus.smartsidebar, com.oplus.appdetail, com.coloros.packageinstaller, com.heytap.market"
@@ -82,8 +82,8 @@ const OEM_KIOSK_GUIDES = [
     label: "Vivo",
     title: "Vivo / iQOO (FuntouchOS / OriginOS)",
     steps: [
-      "Cấp quyền Tự khởi chạy: iManager → Quản lý ứng dụng → Tự khởi chạy → Bật TQD KidGuard.",
-      "Cài đặt → Pin → Mức tiêu thụ năng lượng nền → TQD KidGuard → Chọn 'Cho phép mức tiêu thụ nền cao' + bật Hiển thị khi chạy nền.",
+      "Cấp quyền Tự khởi chạy: iManager → Quản lý ứng dụng → Tự khởi chạy → Bật BHD KidGuard.",
+      "Cài đặt → Pin → Mức tiêu thụ năng lượng nền → BHD KidGuard → Chọn 'Cho phép mức tiêu thụ nền cao' + bật Hiển thị khi chạy nền.",
       "Đặt Home mặc định trong iManager / Cài đặt → Ứng dụng → Ứng dụng mặc định (Vivo có thể yêu cầu xác nhận PIN hệ thống khi đổi Home).",
       "Bật Trợ năng + Quản trị thiết bị; với máy dùng cố định cho con nên chạy ADB Device Owner để khóa luôn Safe Mode."
     ],
@@ -94,9 +94,9 @@ const OEM_KIOSK_GUIDES = [
     label: "Huawei",
     title: "Huawei / Honor (EMUI / HarmonyOS)",
     steps: [
-      "Chống PowerGenie giết ngầm (bắt buộc): Cài đặt → Pin → Khởi chạy ứng dụng (App launch) → TQD KidGuard → Tắt 'Quản lý tự động', bật thủ công cả 3 (Tự khởi chạy, Khởi chạy liên kết, Chạy nền).",
-      "Đặt Màn hình chính mặc định: Cài đặt → Ứng dụng → Ứng dụng mặc định → Trình khởi chạy → TQD KidGuard.",
-      "Bật Trợ năng (Cài đặt → Tính năng hỗ trợ → Trợ năng → Dịch vụ đã cài đặt → TQD KidGuard) để chặn tức thì <50ms bảng Điều khiển/Cài đặt (vốn ẩn được lớp phủ thường).",
+      "Chống PowerGenie giết ngầm (bắt buộc): Cài đặt → Pin → Khởi chạy ứng dụng (App launch) → BHD KidGuard → Tắt 'Quản lý tự động', bật thủ công cả 3 (Tự khởi chạy, Khởi chạy liên kết, Chạy nền).",
+      "Đặt Màn hình chính mặc định: Cài đặt → Ứng dụng → Ứng dụng mặc định → Trình khởi chạy → BHD KidGuard.",
+      "Bật Trợ năng (Cài đặt → Tính năng hỗ trợ → Trợ năng → Dịch vụ đã cài đặt → BHD KidGuard) để chặn tức thì <50ms bảng Điều khiển/Cài đặt (vốn ẩn được lớp phủ thường).",
       "ADB Device Owner: đăng xuất tạm Huawei ID & tài khoản Google trước khi chạy dpm set-device-owner."
     ],
     packages: "Gói hệ thống chặn: com.huawei.systemmanager, com.huawei.android.launcher, com.huawei.controlcenter, com.huawei.hwdockbar, com.huawei.ohos.hiwindow, com.huawei.ohos.famanager, com.huawei.android.internal.app, com.huawei.filemanager, com.huawei.privatespace, com.huawei.parentcontrol, com.huawei.appmarket"
@@ -117,8 +117,8 @@ const OEM_KIOSK_GUIDES = [
     label: "Lenovo",
     title: "Lenovo Tab (Android / ZUI)",
     steps: [
-      "Đặt TQD Tablet Guard làm Màn hình chính mặc định trong Cài đặt → Ứng dụng → Ứng dụng mặc định → Ứng dụng màn hình chính.",
-      "Tắt Tối ưu hóa pin (Battery Optimization → Don't optimize) cho TQD Tablet Guard để dịch vụ bảo vệ chạy ổn định.",
+      "Đặt BHD Tablet Guard làm Màn hình chính mặc định trong Cài đặt → Ứng dụng → Ứng dụng mặc định → Ứng dụng màn hình chính.",
+      "Tắt Tối ưu hóa pin (Battery Optimization → Don't optimize) cho BHD Tablet Guard để dịch vụ bảo vệ chạy ổn định.",
       "Với dòng có Thanh tác vụ / Chế độ năng suất (Productivity Mode): tắt Taskbar hoặc bật Device Owner Lock Task để ẩn hoàn toàn nút thoát và cửa sổ nổi."
     ],
     packages: "Gói hệ thống chặn: com.tblenovo.launcher, com.zui.launcher, com.zui.safecenter, com.android.settings, com.google.android.packageinstaller, com.google.android.permissioncontroller"
@@ -128,8 +128,8 @@ const OEM_KIOSK_GUIDES = [
     label: "Pixel / Stock",
     title: "Google Pixel / Android Thuần (AOSP)",
     steps: [
-      "Đặt Màn hình chính mặc định, cấp Usage Access, Overlay và Trợ năng + Device Admin trực tiếp từ giao diện TQD KidGuard.",
-      "Trên Android 13+: nếu nút Trợ năng bị mờ 'Cài đặt bị hạn chế', mở Cài đặt → Ứng dụng → TQD KidGuard → menu 3 chấm góc phải → 'Cho phép cài đặt bị hạn chế'.",
+      "Đặt Màn hình chính mặc định, cấp Usage Access, Overlay và Trợ năng + Device Admin trực tiếp từ giao diện BHD KidGuard.",
+      "Trên Android 13+: nếu nút Trợ năng bị mờ 'Cài đặt bị hạn chế', mở Cài đặt → Ứng dụng → BHD KidGuard → menu 3 chấm góc phải → 'Cho phép cài đặt bị hạn chế'.",
       "Chạy ADB Device Owner để bật Lock Task Mode (khóa cứng thanh thông báo, Đa nhiệm và chặn Safe Mode)."
     ],
     packages: "Gói hệ thống chặn: com.google.android.apps.nexuslauncher, com.android.launcher3, com.android.settings, com.google.android.packageinstaller, com.google.android.permissioncontroller, com.google.android.apps.wellbeing"
@@ -556,7 +556,7 @@ function renderActiveDeviceState() {
   const isTv = dev.deviceType === "tv" || dev.appFlavor === "launcher";
 
   renderHeaderUser();
-  document.getElementById("headerTitle").textContent = (dev.childName ? (dev.childName + " — ") : "") + (dev.deviceName || dev.model || "TQD KidGuard");
+  document.getElementById("headerTitle").textContent = (dev.childName ? (dev.childName + " — ") : "") + (dev.deviceName || dev.model || "BHD KidGuard");
   const online = (Date.now() - (dev.lastSeenAt || 0)) < 90000 || !!deviceMqttStates[dev.deviceId];
   document.getElementById("headerSub").textContent = (currentUser ? currentUser.displayName + " • " : "") + (online ? "Đang kết nối" : "Đồng bộ: " + fmtTimeAgo(dev.lastSeenAt));
   document.getElementById("connDot").className = "brand-dot" + (online ? "" : " off");
@@ -675,7 +675,7 @@ function renderActiveDeviceState() {
   }
   if (verPill && updBanner && updText && updBtn) {
     const rel = getLatestReleaseForDevice(dev);
-    const apkShortUrl = dev.deviceType === "tablet" ? "https://tv.tqd.me/tablet.apk" : "https://tv.tqd.me/phone.apk";
+    const apkShortUrl = dev.deviceType === "tablet" ? `${location.origin}/tablet.apk` : `${location.origin}/phone.apk`;
     const devVerCode = Number(rt.appVersionCode || 0);
     const devVerName = rt.appVersionName || (devVerCode ? ("#" + devVerCode) : "");
     const relCode = rel ? Number(rel.versionCode || 0) : 0;
@@ -1747,7 +1747,7 @@ async function refreshRequests() {
       const r0 = pending[0];
       const lbl = r0.childName || r0.deviceName || "Con";
       new Notification("🔔 " + lbl + " xin +" + (r0.requestedMinutes || 15) + " phút", {
-        body: r0.reason || "Mở tv.tqd.me để xem (tự xóa sau 15 phút)"
+        body: r0.reason || "Mở BHD KidGuard để xem (tự xóa sau 15 phút)"
       });
     } catch (_) {}
   }

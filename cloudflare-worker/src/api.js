@@ -40,8 +40,8 @@ const PLAN_META = {
 };
 
 const MANIFEST_JSON = JSON.stringify({
-  name: "TQD KidGuard — Quản Lý Thiết Bị Gia Đình",
-  short_name: "TQD KidGuard",
+  name: "BHD KidGuard — Quản Lý Thiết Bị Gia Đình",
+  short_name: "BHD KidGuard",
   start_url: "/",
   display: "standalone",
   background_color: "#0b0f1a",
@@ -256,7 +256,7 @@ function generateLicenseKeyString() {
     if (i > 0 && i % 4 === 0) out += "-";
     out += alphabet[bytes[i] % alphabet.length];
   }
-  return "TQD-" + out;
+  return "BHD-" + out;
 }
 
 function deterministicCode(deviceId) {
@@ -1455,7 +1455,7 @@ export default {
           } else {
             return jsonResp({
               ok: false,
-              error: `Không tìm thấy thiết bị có mã ${code}. Hãy đảm bảo ứng dụng TQD KidGuard đang mở và có kết nối Internet!`
+              error: `Không tìm thấy thiết bị có mã ${code}. Hãy đảm bảo ứng dụng BHD KidGuard đang mở và có kết nối Internet!`
             }, 404);
           }
 
@@ -2153,7 +2153,7 @@ export default {
             } catch (_) {}
           }
           if (body.test && botToken && chatId) {
-            testResult = await sendTelegramAlert(botToken, chatId, "✅ <b>TQD KidGuard</b>: Kết nối thông báo Telegram thành công! Khi con xin thêm giờ hoặc chụp bài tập, thông báo sẽ gửi về đây.");
+            testResult = await sendTelegramAlert(botToken, chatId, "✅ <b>BHD KidGuard</b>: Kết nối thông báo Telegram thành công! Khi con xin thêm giờ hoặc chụp bài tập, thông báo sẽ gửi về đây.");
           }
           return jsonResp({ ok: true, hasTelegram: !!(botToken && chatId), telegramChatId: chatId, testResult });
         }

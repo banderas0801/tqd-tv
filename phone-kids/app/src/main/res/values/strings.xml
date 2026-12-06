@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TQD KidGuard</string>
-    <string name="device_admin_label">TQD KidGuard — Chống gỡ ứng dụng</string>
+    <string name="app_name">BHD KidGuard</string>
+    <string name="device_admin_label">BHD KidGuard — Chống gỡ ứng dụng</string>
     <string name="device_admin_desc">Ngăn gỡ cài đặt ứng dụng quản lý thời gian của gia đình khi chưa có mã PIN phụ huynh và hỗ trợ chế độ Khóa thiết bị (Device Owner).</string>
-    <string name="accessibility_service_label">TQD KidGuard — Chặn thoát tức thì</string>
+    <string name="accessibility_service_label">BHD KidGuard — Chặn thoát tức thì</string>
     <string name="accessibility_service_desc">Chỉ kiểm tra tên gói ứng dụng đang mở để giữ bé ở Màn hình Trẻ em và chặn mở Cài đặt khi chưa có PIN. Không đọc văn bản, mật khẩu hay nội dung màn hình.</string>
-    <string name="notification_listener_label">TQD KidGuard — Nhận cuộc gọi Bố/Mẹ &amp; Zalo</string>
+    <string name="notification_listener_label">BHD KidGuard — Nhận cuộc gọi Bố/Mẹ &amp; Zalo</string>
 </resources>

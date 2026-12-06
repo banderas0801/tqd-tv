@@ -91,7 +91,7 @@ async function runTests() {
 
     const mf = await req("/manifest.json");
     assert.equal(mf.status, 200);
-    assert.equal(mf.body.short_name, "TQD KidGuard");
+    assert.equal(mf.body.short_name, "BHD KidGuard");
 
     const svg = await req("/icon.svg");
     assert.equal(svg.status, 200);
@@ -172,7 +172,7 @@ async function runTests() {
     assert.equal(genKey.body.keys.length, 2);
     const licKey = genKey.body.keys[0].licenseKey;
     const licKey2 = genKey.body.keys[1].licenseKey;
-    assert.match(licKey, /^TQD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    assert.match(licKey, /^BHD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
     console.log("[PASS] 4. Admin Key Generation & Role Guard");
 
     // 5. License Activation & Double-Use Guard

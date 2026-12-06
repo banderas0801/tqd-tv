@@ -44,7 +44,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Tablet-First Persistent Kids Home Launcher & Parental Mode Switcher for TQD KidGuard Tablet.
+ * Tablet-First Persistent Kids Home Launcher & Parental Mode Switcher for BHD KidGuard Tablet.
  * Uses strictly weighted LinearLayout rows (zero GridLayout width=0 bugs), split-pane landscape header,
  * 5-column landscape / 4-column portrait app grid, Device Owner Lock Task integration,
  * and PIN-protected anti-escape setup & maintenance controls.
@@ -304,7 +304,7 @@ public final class MainActivity extends Activity {
         LinearLayout titleBox = new LinearLayout(this);
         titleBox.setOrientation(LinearLayout.VERTICAL);
         headerTitleView = new TextView(this);
-        headerTitleView.setText("🛡️ TQD KidGuard Tablet");
+        headerTitleView.setText("🛡️ BHD KidGuard Tablet");
         headerTitleView.setTextColor(Color.WHITE);
         headerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         headerTitleView.setTypeface(Typeface.DEFAULT_BOLD);
@@ -374,7 +374,7 @@ public final class MainActivity extends Activity {
             Intent si = new Intent(this, TabletGuardService.class);
             si.setAction(TabletGuardService.ACTION_SYNC_NOW);
             startGuardServiceWithIntent(si);
-            Toast.makeText(this, "Đang đồng bộ với tv.tqd.me...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Đang đồng bộ với BHD KidGuard...", Toast.LENGTH_SHORT).show();
         });
         LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         sbLp.leftMargin = dp(6);
@@ -536,7 +536,7 @@ public final class MainActivity extends Activity {
         String childName = store.getChildName();
         String childAvatar = store.getChildAvatar();
         String ownerAvatar = store.getOwnerAvatar();
-        headerTitleView.setText(!childName.isEmpty() ? ("👋 " + childName) : "🛡️ TQD KidGuard Tablet");
+        headerTitleView.setText(!childName.isEmpty() ? ("👋 " + childName) : "🛡️ BHD KidGuard Tablet");
         AvatarHelper.bind(
                 headerAvatarView,
                 this,
@@ -574,7 +574,7 @@ public final class MainActivity extends Activity {
         if (!paired) {
             pairBannerView.setVisibility(View.VISIBLE);
             pairBannerView.setText("🔗 Mã ghép nối máy tính bảng: " + store.getFormattedPairingCode()
-                    + "\nMở https://tv.tqd.me trên điện thoại bố mẹ để kết nối.");
+                    + "\nMở https://homecontrol-kidguard.bachhungdoan.workers.dev trên điện thoại bố mẹ để kết nối.");
         } else if (!store.isSubscriptionActive()) {
             pairBannerView.setVisibility(View.VISIBLE);
             pairBannerView.setText("⚠️ Tài khoản bố mẹ đang hết hạn dùng thử / bản quyền — chế độ giới hạn đang tạm nghỉ.");
@@ -633,7 +633,7 @@ public final class MainActivity extends Activity {
                 btnUpdateNow.setText("⬆️ Cập nhật lên " + verLbl);
                 btnUpdateNow.setEnabled(true);
             }
-            updateStatusView.setText("🚀 Có phiên bản mới TQD KidGuard Tablet " + verLbl + "\n" + msgLine);
+            updateStatusView.setText("🚀 Có phiên bản mới BHD KidGuard Tablet " + verLbl + "\n" + msgLine);
         } else {
             updateCard.setVisibility(View.GONE);
         }
@@ -707,7 +707,7 @@ public final class MainActivity extends Activity {
     private void launchCallParent() {
         String phone = store.getParentPhone();
         if (phone.isEmpty()) {
-            Toast.makeText(this, "Bố mẹ hãy nhập SĐT trong tab Thống kê trên tv.tqd.me nhé!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Bố mẹ hãy nhập SĐT trong tab Thống kê trên BHD KidGuard nhé!", Toast.LENGTH_LONG).show();
             return;
         }
         try {
@@ -810,7 +810,7 @@ public final class MainActivity extends Activity {
 
         if (visible.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("Chưa có ứng dụng nào được chọn mở. Bố mẹ có thể bật app trong tab Thống kê trên https://tv.tqd.me.");
+            empty.setText("Chưa có ứng dụng nào được chọn mở. Bố mẹ có thể bật app trong tab Thống kê trên https://homecontrol-kidguard.bachhungdoan.workers.dev.");
             empty.setTextColor(Color.parseColor("#94A3B8"));
             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
             appsContainer.addView(empty);
@@ -935,7 +935,7 @@ public final class MainActivity extends Activity {
 
     private void openQuickRequestDialog() {
         if (!store.isPaired()) {
-            Toast.makeText(this, "Máy chưa ghép nối trên tv.tqd.me (mã: " + store.getFormattedPairingCode() + ")", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Máy chưa ghép nối trên BHD KidGuard (mã: " + store.getFormattedPairingCode() + ")", Toast.LENGTH_LONG).show();
             return;
         }
         long waitSec = 60L - (System.currentTimeMillis() - store.getLastRequestSentMs()) / 1000L;
@@ -956,7 +956,7 @@ public final class MainActivity extends Activity {
                     runOnUiThread(() -> Toast.makeText(
                             this,
                             (r != null && r.optBoolean("ok", false))
-                                    ? "⏳ Đã gửi yêu cầu! Chờ bố mẹ duyệt trên tv.tqd.me."
+                                    ? "⏳ Đã gửi yêu cầu! Chờ bố mẹ duyệt trên BHD KidGuard."
                                     : "⚠️ Không gửi được yêu cầu (kiểm tra mạng)",
                             Toast.LENGTH_LONG
                     ).show());
@@ -999,7 +999,7 @@ public final class MainActivity extends Activity {
             Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
             intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, TabletDeviceAdminReceiver.getComponentName(this));
             intent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "Giúp TQD KidGuard ngăn trẻ tự ý gỡ ứng dụng khi đang ở Chế độ Trẻ em.");
+                    "Giúp BHD KidGuard ngăn trẻ tự ý gỡ ứng dụng khi đang ở Chế độ Trẻ em.");
             startActivity(intent);
         } catch (Throwable e) {
             openIntentSafely(new Intent(Settings.ACTION_SECURITY_SETTINGS));
@@ -1155,7 +1155,7 @@ public final class MainActivity extends Activity {
         Intent pi = new Intent(this, TabletGuardService.class);
         pi.setAction(TabletGuardService.ACTION_ENTER_PARENT_MODE);
         startGuardServiceWithIntent(pi);
-        Toast.makeText(this, "👨‍👩‍👧 Đã về Màn hình Bố Mẹ! Chạm thông báo TQD KidGuard để bật lại Chế độ Trẻ em.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "👨‍👩‍👧 Đã về Màn hình Bố Mẹ! Chạm thông báo BHD KidGuard để bật lại Chế độ Trẻ em.", Toast.LENGTH_LONG).show();
         finish();
     }
 

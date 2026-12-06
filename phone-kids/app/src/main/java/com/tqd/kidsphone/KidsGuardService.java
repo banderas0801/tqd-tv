@@ -251,7 +251,7 @@ public final class KidsGuardService extends Service {
             if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
                 NotificationChannel ch = new NotificationChannel(
                         CHANNEL_ID,
-                        "TQD KidGuard Trạng thái",
+                        "BHD KidGuard Trạng thái",
                         NotificationManager.IMPORTANCE_LOW
                 );
                 ch.setDescription("Hiển thị chế độ Trẻ em/Bố Mẹ và thời gian còn lại");
@@ -282,7 +282,7 @@ public final class KidsGuardService extends Service {
             title = "👨‍👩‍👧 Đang ở Màn hình Bố Mẹ";
             text = "Chạm vào đây để bật lại Màn hình Trẻ em";
         } else {
-            title = "🛡️ TQD KidGuard — Màn hình Trẻ em";
+            title = "🛡️ BHD KidGuard — Màn hình Trẻ em";
             int remSec = store.getRemainingSec();
             String remLabel = remSec >= 60 ? ((remSec / 60) + " phút") : (remSec + " giây");
             text = store.isPaired()
@@ -725,7 +725,7 @@ public final class KidsGuardService extends Service {
                         String pNote = latestReq.optString("parentNote", "");
                         store.setLastRequestState("rejected", pNote.isEmpty() ? "❌ Bố mẹ chưa đồng ý lúc này" : ("❌ " + pNote));
                     } else if ("pending".equals(st)) {
-                        store.setLastRequestState("pending", "⏳ Đang chờ bố mẹ duyệt trên tv.tqd.me...");
+                        store.setLastRequestState("pending", "⏳ Đang chờ bố mẹ duyệt trên BHD KidGuard...");
                     }
                     overlay.updateRequestStatusText();
                 }
@@ -889,7 +889,7 @@ public final class KidsGuardService extends Service {
                     break;
                 }
                 overlay.showBanner(
-                        "⬇️ Đang cập nhật TQD KidGuard v" + verName,
+                        "⬇️ Đang cập nhật BHD KidGuard v" + verName,
                         "Đang tải và xác thực gói cài đặt...",
                         "#1D4ED8",
                         5000L
@@ -899,7 +899,7 @@ public final class KidsGuardService extends Service {
                     if ("need_permission".equals(store.getUpdateStatus())) {
                         overlay.showBanner(
                                 "⚙️ Cần cấp quyền cài đặt ứng dụng",
-                                "Mở TQD KidGuard → bấm 'Cấp quyền Tự động cập nhật' để hoàn tất nâng cấp v" + verName,
+                                "Mở BHD KidGuard → bấm 'Cấp quyền Tự động cập nhật' để hoàn tất nâng cấp v" + verName,
                                 "#B45309",
                                 8000L
                         );

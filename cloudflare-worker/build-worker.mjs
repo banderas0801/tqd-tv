@@ -83,13 +83,13 @@ const appJs = fs.readFileSync(appJsPath, "utf8");
 const apiJs = fs.readFileSync(apiJsPath, "utf8");
 const guideHtml = fs.existsSync(guidePath)
   ? fs.readFileSync(guidePath, "utf8")
-  : "<!DOCTYPE html><html lang='vi'><meta charset='utf-8'><body><h1>TQD KidGuard</h1></body></html>";
+  : "<!DOCTYPE html><html lang='vi'><meta charset='utf-8'><body><h1>BHD KidGuard</h1></body></html>";
 
 const fullHtml = indexHtml
   .split("<!-- INLINE_STYLES -->").join(`<style>\n${stylesCss}\n</style>`)
   .split("<!-- INLINE_SCRIPT -->").join(`<script>\n${appJs}\n</script>`);
 
-for (const token of ["Dùng thử miễn phí 7 ngày", "Yêu Cầu Xin Thêm Giờ Chờ Duyệt", "Con Đang Xem / Chơi Gì Lúc Này", "TQD KidGuard"]) {
+for (const token of ["Dùng thử miễn phí 7 ngày", "Yêu Cầu Xin Thêm Giờ Chờ Duyệt", "Con Đang Xem / Chơi Gì Lúc Này", "BHD KidGuard"]) {
   if (!fullHtml.includes(token)) {
     throw new Error(`UTF-8 check failed: missing '${token}'`);
   }
