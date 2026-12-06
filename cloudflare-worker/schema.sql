@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
   active_license_key TEXT NOT NULL DEFAULT '',
   telegram_bot_token TEXT NOT NULL DEFAULT '',
   telegram_chat_id TEXT NOT NULL DEFAULT '',
+  ntfy_topic TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 );
 

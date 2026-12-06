@@ -764,6 +764,26 @@
         <button type="button" class="btn ghost full" style="margin-top:8px" onclick="changeAccountPassword()">🔄 Đổi Mật Khẩu Đăng Nhập</button>
       </div>
 
+      <!-- ntfy Push Notification (iPhone & Android, No Account Needed) -->
+      <div class="card" style="margin-top:12px">
+        <div class="sec-title">
+          <span>🔔 Chuông Báo Đẩy ntfy (iPhone &amp; Android — Không cần Telegram)</span>
+          <span id="ntfyStatusPill" class="pill">Chưa cấu hình</span>
+        </div>
+        <div class="muted" style="margin-bottom:8px">
+          Tải app <b>ntfy</b> (miễn phí trên App Store / CH Play) trên máy Ba &amp; Mẹ → bấm <b>+</b> nhập đúng tên kênh bí mật bên dưới để nhận chuông báo tức thì khi con xin giờ hoặc nộp bài tập.
+        </div>
+        <div class="field" style="display:flex;gap:8px;align-items:center">
+          <input id="ntfyTopicInput" class="inp" type="text" placeholder="VD: bhd-home-k9x2m7q4p8 (6–64 ký tự)" style="flex:1;font-family:ui-monospace,monospace">
+          <button type="button" class="btn sm ghost" onclick="generateRandomNtfyTopic()">🎲 Tạo mã</button>
+          <button type="button" class="btn sm ghost" onclick="copyText(document.getElementById('ntfyTopicInput').value)">📋 Copy</button>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn primary" onclick="saveNtfySettings(true)">💾 Lưu &amp; Gửi Thử</button>
+          <button type="button" class="btn danger" onclick="clearNtfySettings()">🗑️ Xóa cấu hình</button>
+        </div>
+      </div>
+
       <!-- Telegram Bot Notification -->
       <div class="card" style="margin-top:12px">
         <div class="sec-title">

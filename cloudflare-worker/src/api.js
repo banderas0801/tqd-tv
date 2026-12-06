@@ -472,6 +472,8 @@ function sanitizeUser(row) {
     role: row.role || "user",
     hasTelegram: !!(row.telegram_bot_token && row.telegram_chat_id),
     telegramChatId: row.telegram_chat_id || "",
+    hasNtfy: !!row.ntfy_topic,
+    ntfyTopic: row.ntfy_topic || "",
     createdAt: Number(row.created_at || 0)
   };
 }
@@ -503,6 +505,7 @@ async function ensureDb(db) {
       active_license_key TEXT NOT NULL DEFAULT '',
       telegram_bot_token TEXT NOT NULL DEFAULT '',
       telegram_chat_id TEXT NOT NULL DEFAULT '',
+      ntfy_topic TEXT NOT NULL DEFAULT '',
       created_at INTEGER NOT NULL
     )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS sessions (
@@ -637,6 +640,7 @@ async function ensureDb(db) {
     "ALTER TABLE users ADD COLUMN active_license_key TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE users ADD COLUMN telegram_bot_token TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE users ADD COLUMN telegram_chat_id TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN ntfy_topic TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE devices ADD COLUMN child_name TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE devices ADD COLUMN child_avatar TEXT NOT NULL DEFAULT ''",
@@ -766,6 +770,35 @@ async function sendTelegramAlert(botToken, chatId, text) {
     clearTimeout(t);
     const data = await resp.json();
     return { ok: !!data.ok, description: data.description || "" };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+async function sendNtfyAlert(topic, { title, message, clickUrl = "", priority = 4, tags = [] } = {}) {
+  const cleanTopic = String(topic || "").trim();
+  if (!/^[A-Za-z0-9._-]{6,64}$/.test(cleanTopic)) {
+    return { ok: false, error: "invalid_topic" };
+  }
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3500);
+    const payload = {
+      topic: cleanTopic,
+      title: String(title || "BHD KidGuard"),
+      message: String(message || ""),
+      priority: Number(priority) || 4
+    };
+    if (clickUrl) payload.click = clickUrl;
+    if (Array.isArray(tags) && tags.length) payload.tags = tags;
+    const resp = await fetch("https://ntfy.sh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    return { ok: resp.ok, status: resp.status, error: resp.ok ? "" : `HTTP ${resp.status}` };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
@@ -1576,22 +1609,38 @@ export default {
           );
           let lastTamperAlertAt = Number(prevRuntime.lastTamperAlertAt || 0);
           let lastTamperAlertCount = Number(prevRuntime.lastTamperAlertCount || 0);
-          if (nextKioskHealth && ownerRow && ownerRow.telegram_bot_token && ownerRow.telegram_chat_id) {
+          if (nextKioskHealth && ownerRow && ((ownerRow.telegram_bot_token && ownerRow.telegram_chat_id) || ownerRow.ntfy_topic)) {
             const curEscapes = Number(nextKioskHealth.escapeAttemptsToday || 0);
             const prevEscapes = Number((prevRuntime.kioskHealth && prevRuntime.kioskHealth.escapeAttemptsToday) || 0);
             const baseline = (curEscapes < prevEscapes || curEscapes < lastTamperAlertCount) ? 0 : lastTamperAlertCount;
             if (curEscapes > 0 && (curEscapes - baseline) >= 3 && (now - lastTamperAlertAt) >= 600000) {
-              const devTitle = escapeHtml(row.child_name ? `${row.child_name} (${row.device_name})` : row.device_name);
+              const rawDevTitle = row.child_name ? `${row.child_name} (${row.device_name})` : row.device_name;
+              const devTitle = escapeHtml(rawDevTitle);
               const attemptLine = nextKioskHealth.lastEscapeAttempt
                 ? `• Thao tác gần nhất: <code>${escapeHtml(nextKioskHealth.lastEscapeAttempt)}</code>`
                 : "";
-              const tamperMsg = [
-                `🚨 <b>Cảnh báo vượt rào Kiosk trên ${devTitle}</b>`,
-                `• Số lần thử thoát hôm nay: <b>${curEscapes}</b> lần`,
-                attemptLine,
-                `👉 Kiểm tra trạng thái Khiên Chống Thoát tại <a href="${publicBaseUrl}">${escapeHtml(publicHost)}</a>.`
-              ].filter(Boolean).join("\n");
-              await sendTelegramAlert(ownerRow.telegram_bot_token, ownerRow.telegram_chat_id, tamperMsg);
+              if (ownerRow.telegram_bot_token && ownerRow.telegram_chat_id) {
+                const tamperMsg = [
+                  `🚨 <b>Cảnh báo vượt rào Kiosk trên ${devTitle}</b>`,
+                  `• Số lần thử thoát hôm nay: <b>${curEscapes}</b> lần`,
+                  attemptLine,
+                  `👉 Kiểm tra trạng thái Khiên Chống Thoát tại <a href="${publicBaseUrl}">${escapeHtml(publicHost)}</a>.`
+                ].filter(Boolean).join("\n");
+                await sendTelegramAlert(ownerRow.telegram_bot_token, ownerRow.telegram_chat_id, tamperMsg);
+              }
+              if (ownerRow.ntfy_topic) {
+                const ntfyMsg = [
+                  `Số lần thử thoát hôm nay: ${curEscapes} lần`,
+                  nextKioskHealth.lastEscapeAttempt ? `Thao tác gần nhất: ${nextKioskHealth.lastEscapeAttempt}` : ""
+                ].filter(Boolean).join("\n");
+                await sendNtfyAlert(ownerRow.ntfy_topic, {
+                  title: `🚨 Cảnh báo vượt rào trên ${rawDevTitle}`,
+                  message: ntfyMsg,
+                  clickUrl: publicBaseUrl,
+                  priority: 5,
+                  tags: ["rotating_light", "shield"]
+                });
+              }
               lastTamperAlertAt = now;
               lastTamperAlertCount = curEscapes;
             }
@@ -1743,9 +1792,10 @@ export default {
             "SELECT * FROM access_requests WHERE device_id = ?1 AND status = 'pending' ORDER BY id DESC LIMIT 1"
           ).bind(deviceId).first();
 
-          const ownerRow = await db.prepare("SELECT telegram_bot_token, telegram_chat_id FROM users WHERE id = ?1").bind(dev.owner_user_id).first();
+          const ownerRow = await db.prepare("SELECT telegram_bot_token, telegram_chat_id, ntfy_topic FROM users WHERE id = ?1").bind(dev.owner_user_id).first();
           const devTitle = dev.child_name ? `${dev.child_name} (${dev.device_name})` : dev.device_name;
           let telegramSent = false;
+          let ntfySent = false;
 
           if (existing) {
             const nextAttempts = Number(existing.attempt_count || 1) + 1;
@@ -1757,16 +1807,32 @@ export default {
                WHERE id = ?8`
             ).bind(requestType, packageName, appLabel, requestedMinutes, reason, nextAttempts, now, existing.id).run();
 
-            if (ownerRow && ownerRow.telegram_bot_token && ownerRow.telegram_chat_id && (now - lastNotifiedAt >= 180000)) {
-              const msg = [
-                `🔔 <b>${devTitle} vẫn đang chờ duyệt (bấm ${nextAttempts} lần)</b>`,
-                `• Yêu cầu: ${requestType === "unlock" ? "Xin mở khóa máy" : ("Xin thêm " + requestedMinutes + " phút")}`,
-                appLabel ? `• Ứng dụng: ${appLabel}` : "",
-                `• Lý do: ${reason}`,
-                `👉 Mở <a href="${publicBaseUrl}">${escapeHtml(publicHost)}</a> để Duyệt hoặc Từ chối.`
-              ].filter(Boolean).join("\n");
-              const tg = await sendTelegramAlert(ownerRow.telegram_bot_token, ownerRow.telegram_chat_id, msg);
-              telegramSent = tg.ok;
+            if (ownerRow && (now - lastNotifiedAt >= 180000)) {
+              if (ownerRow.telegram_bot_token && ownerRow.telegram_chat_id) {
+                const msg = [
+                  `🔔 <b>${devTitle} vẫn đang chờ duyệt (bấm ${nextAttempts} lần)</b>`,
+                  `• Yêu cầu: ${requestType === "unlock" ? "Xin mở khóa máy" : ("Xin thêm " + requestedMinutes + " phút")}`,
+                  appLabel ? `• Ứng dụng: ${appLabel}` : "",
+                  `• Lý do: ${reason}`,
+                  `👉 Mở <a href="${publicBaseUrl}">${escapeHtml(publicHost)}</a> để Duyệt hoặc Từ chối.`
+                ].filter(Boolean).join("\n");
+                const tg = await sendTelegramAlert(ownerRow.telegram_bot_token, ownerRow.telegram_chat_id, msg);
+                telegramSent = tg.ok;
+              }
+              if (ownerRow.ntfy_topic) {
+                const nf = await sendNtfyAlert(ownerRow.ntfy_topic, {
+                  title: `🔔 ${devTitle} vẫn đang chờ duyệt (lần ${nextAttempts})`,
+                  message: [
+                    requestType === "unlock" ? "Xin mở khóa máy" : `Xin thêm ${requestedMinutes} phút`,
+                    appLabel ? `Ứng dụng: ${appLabel}` : "",
+                    reason ? `Lý do: ${reason}` : ""
+                  ].filter(Boolean).join(" • "),
+                  clickUrl: publicBaseUrl,
+                  priority: 4,
+                  tags: ["bell"]
+                });
+                ntfySent = nf.ok;
+              }
             }
 
             return jsonResp({
@@ -1776,7 +1842,8 @@ export default {
               attemptCount: nextAttempts,
               expiresAt: Number(existing.created_at) + REQUEST_TTL_MS,
               status: "pending",
-              telegramSent
+              telegramSent,
+              ntfySent
             });
           }
 
@@ -1796,6 +1863,19 @@ export default {
             const tg = await sendTelegramAlert(ownerRow.telegram_bot_token, ownerRow.telegram_chat_id, msg);
             telegramSent = tg.ok;
           }
+          if (ownerRow && ownerRow.ntfy_topic) {
+            const nf = await sendNtfyAlert(ownerRow.ntfy_topic, {
+              title: `🔔 ${devTitle} ${requestType === "unlock" ? "xin mở khóa máy" : ("xin +" + requestedMinutes + " phút")}`,
+              message: [
+                appLabel ? `Ứng dụng: ${appLabel}` : "",
+                reason ? `Lý do: ${reason}` : "Chạm để mở BHD KidGuard duyệt ngay"
+              ].filter(Boolean).join(" • "),
+              clickUrl: publicBaseUrl,
+              priority: 4,
+              tags: ["bell"]
+            });
+            ntfySent = nf.ok;
+          }
 
           return jsonResp({
             ok: true,
@@ -1804,7 +1884,8 @@ export default {
             attemptCount: 1,
             expiresAt: now + REQUEST_TTL_MS,
             status: "pending",
-            telegramSent
+            telegramSent,
+            ntfySent
           });
         }
 
@@ -2158,6 +2239,33 @@ export default {
           return jsonResp({ ok: true, hasTelegram: !!(botToken && chatId), telegramChatId: chatId, testResult });
         }
 
+        // 21b. POST /api/settings/ntfy
+        if (path === "/api/settings/ntfy" && request.method === "POST") {
+          const sess = await getAuthenticatedSession(request, db);
+          if (!sess) return jsonResp({ ok: false, error: "unauthorized" }, 401);
+          const body = await request.json();
+          const ntfyTopic = body.clear ? "" : String(body.topic || "").trim();
+          if (!body.clear && !/^[A-Za-z0-9._-]{6,64}$/.test(ntfyTopic)) {
+            return jsonResp({ ok: false, error: "Tên kênh ntfy phải dài 6–64 ký tự (chữ không dấu, số, ., _, -)" }, 400);
+          }
+
+          await db.prepare(
+            "UPDATE users SET ntfy_topic = ?1 WHERE id = ?2"
+          ).bind(ntfyTopic, sess.row.id).run();
+
+          let testResult = null;
+          if (body.test && ntfyTopic) {
+            testResult = await sendNtfyAlert(ntfyTopic, {
+              title: "BHD KidGuard",
+              message: "Kết nối thông báo đẩy ntfy thành công! Khi con xin thêm giờ hoặc chụp bài tập, máy bạn sẽ reo chuông ngay.",
+              clickUrl: publicBaseUrl,
+              priority: 4,
+              tags: ["white_check_mark", "shield"]
+            });
+          }
+          return jsonResp({ ok: true, hasNtfy: !!ntfyTopic, ntfyTopic, testResult });
+        }
+
         // 22. POST /api/device/submit-proof (Child submits Homework / Chore Photo)
         if (path === "/api/device/submit-proof" && request.method === "POST") {
           const body = await request.json();
@@ -2235,9 +2343,11 @@ export default {
           }
 
           let telegramSent = false;
-          const ownerRow = await db.prepare("SELECT telegram_bot_token, telegram_chat_id FROM users WHERE id = ?1").bind(dev.owner_user_id).first();
+          let ntfySent = false;
+          const ownerRow = await db.prepare("SELECT telegram_bot_token, telegram_chat_id, ntfy_topic FROM users WHERE id = ?1").bind(dev.owner_user_id).first();
+          const rawDevTitle = dev.child_name ? `${dev.child_name} (${dev.device_name})` : dev.device_name;
           if (ownerRow && ownerRow.telegram_bot_token && ownerRow.telegram_chat_id) {
-            const devTitle = escapeHtml(dev.child_name ? `${dev.child_name} (${dev.device_name})` : dev.device_name);
+            const devTitle = escapeHtml(rawDevTitle);
             const cap = [
               `📸 <b>${devTitle} vừa chụp bài nộp!</b>`,
               `• Nội dung: <b>${escapeHtml(title)}</b>`,
@@ -2253,8 +2363,18 @@ export default {
             );
             telegramSent = tg.ok;
           }
+          if (ownerRow && ownerRow.ntfy_topic) {
+            const nf = await sendNtfyAlert(ownerRow.ntfy_topic, {
+              title: `📸 ${rawDevTitle} vừa nộp bài tập`,
+              message: [title, note].filter(Boolean).join(" • ") || "Chạm để mở ảnh và duyệt giờ cho con",
+              clickUrl: publicBaseUrl,
+              priority: 4,
+              tags: ["camera"]
+            });
+            ntfySent = nf.ok;
+          }
 
-          return jsonResp({ ok: true, proofId, sizeBytes, telegramSent });
+          return jsonResp({ ok: true, proofId, sizeBytes, telegramSent, ntfySent });
         }
 
         // 23. GET /api/proofs (Parent list metadata only — never returns photo_base64)
@@ -2440,18 +2560,31 @@ export default {
           const starsTotal = Number(starsRow ? starsRow.starsTotal : starsEarned);
 
           if (passed) {
-            const ownerRow = await db.prepare("SELECT telegram_bot_token, telegram_chat_id FROM users WHERE id = ?1").bind(dev.owner_user_id).first();
+            const ownerRow = await db.prepare("SELECT telegram_bot_token, telegram_chat_id, ntfy_topic FROM users WHERE id = ?1").bind(dev.owner_user_id).first();
+            const rawDevTitle = dev.child_name ? `${dev.child_name} (${dev.device_name})` : dev.device_name;
+            const subjNames = { math: "Toán", english: "Tiếng Anh", vietnamese: "Tiếng Việt", science: "Khoa học" };
+            const subjLabel = subjNames[subject] || subject;
             if (ownerRow && ownerRow.telegram_bot_token && ownerRow.telegram_chat_id) {
-              const devTitle = escapeHtml(dev.child_name ? `${dev.child_name} (${dev.device_name})` : dev.device_name);
-              const subjNames = { math: "Toán", english: "Tiếng Anh", vietnamese: "Tiếng Việt", science: "Khoa học" };
+              const devTitle = escapeHtml(rawDevTitle);
               const msg = [
-                `🧠 <b>${devTitle} vừa vượt qua bài ${subjNames[subject] || subject} Lớp ${grade}!</b>`,
+                `🧠 <b>${devTitle} vừa vượt qua bài ${subjLabel} Lớp ${grade}!</b>`,
                 `• Kết quả: <b>${correctCount}/${totalQuestions}</b> câu đúng (+${starsEarned} ⭐)`,
                 grantedMinutes > 0
                   ? `• Thưởng tự động: <b>+${grantedMinutes} phút</b> (Tổng hôm nay: ${earnedBefore + grantedMinutes}/${pol.quizDailyCapMinutes}p)`
                   : (pendingApproval ? "• Đã gửi yêu cầu chờ bố mẹ duyệt giờ." : "• Đã đạt trần thưởng phút hôm nay — tích thêm ⭐ Sao thưởng!")
               ].join("\n");
               await sendTelegramAlert(ownerRow.telegram_bot_token, ownerRow.telegram_chat_id, msg);
+            }
+            if (ownerRow && ownerRow.ntfy_topic) {
+              await sendNtfyAlert(ownerRow.ntfy_topic, {
+                title: `🧠 ${rawDevTitle} hoàn thành bài ${subjLabel} Lớp ${grade}`,
+                message: grantedMinutes > 0
+                  ? `Đúng ${correctCount}/${totalQuestions} câu (+${starsEarned} sao) • Thưởng +${grantedMinutes} phút`
+                  : `Đúng ${correctCount}/${totalQuestions} câu (+${starsEarned} sao)`,
+                clickUrl: publicBaseUrl,
+                priority: 3,
+                tags: ["star"]
+              });
             }
           }
 

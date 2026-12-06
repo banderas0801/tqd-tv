@@ -2138,6 +2138,53 @@ async function clearTelegramSettings() {
   showToast("🗑️ Đã xóa cấu hình Telegram");
 }
 
+function generateRandomNtfyTopic() {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  const arr = new Uint8Array(14);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+  else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+  let out = "bhd-";
+  for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+  const el = document.getElementById("ntfyTopicInput");
+  if (el) el.value = out;
+  showToast("🎲 Đã tạo mã kênh bí mật — bấm Lưu & Gửi Thử!");
+}
+
+async function saveNtfySettings(test) {
+  const topic = (document.getElementById("ntfyTopicInput").value || "").trim();
+  if (!/^[A-Za-z0-9._-]{6,64}$/.test(topic)) {
+    showToast("⚠️ Tên kênh ntfy phải dài 6–64 ký tự (chữ không dấu, số, ., _, -)");
+    return;
+  }
+  const { data } = await apiFetch("/api/settings/ntfy", {
+    method: "POST", body: { topic, test }
+  });
+  if (!data || !data.ok) { showToast("⚠️ " + ((data && data.error) || "Không thể lưu ntfy")); return; }
+  if (currentUser) {
+    currentUser.hasNtfy = !!data.hasNtfy;
+    currentUser.ntfyTopic = data.ntfyTopic || "";
+  }
+  document.getElementById("ntfyStatusPill").textContent = data.hasNtfy ? "🟢 Đã kết nối" : "Chưa cấu hình";
+  document.getElementById("ntfyStatusPill").className = "pill " + (data.hasNtfy ? "ok" : "");
+  if (data.testResult) {
+    showToast(data.testResult.ok ? "✅ Đã lưu & gửi thử chuông ntfy thành công!" : ("⚠️ Lưu xong nhưng gửi thử lỗi: " + (data.testResult.error || "Không rõ")));
+  } else {
+    showToast("✅ Đã lưu cấu hình ntfy!");
+  }
+}
+
+async function clearNtfySettings() {
+  await apiFetch("/api/settings/ntfy", { method: "POST", body: { clear: true } });
+  if (currentUser) {
+    currentUser.hasNtfy = false;
+    currentUser.ntfyTopic = "";
+  }
+  document.getElementById("ntfyTopicInput").value = "";
+  document.getElementById("ntfyStatusPill").textContent = "Chưa cấu hình";
+  document.getElementById("ntfyStatusPill").className = "pill";
+  showToast("🗑️ Đã xóa cấu hình ntfy");
+}
+
 // Profile Management (Parent & Child)
 function populateProfileForms() {
   if (currentUser) {
@@ -2872,6 +2919,13 @@ async function enterApp() {
     document.getElementById("tgChatId").value = currentUser.telegramChatId || "";
     document.getElementById("tgStatusPill").textContent = currentUser.hasTelegram ? "🟢 Đã kết nối" : "Chưa cấu hình";
     document.getElementById("tgStatusPill").className = "pill " + (currentUser.hasTelegram ? "ok" : "");
+    const ntfyEl = document.getElementById("ntfyTopicInput");
+    const ntfyPill = document.getElementById("ntfyStatusPill");
+    if (ntfyEl) ntfyEl.value = currentUser.ntfyTopic || "";
+    if (ntfyPill) {
+      ntfyPill.textContent = currentUser.hasNtfy ? "🟢 Đã kết nối" : "Chưa cấu hình";
+      ntfyPill.className = "pill " + (currentUser.hasNtfy ? "ok" : "");
+    }
     document.getElementById("adminPanelCard").classList.toggle("hidden", currentUser.role !== "admin");
   }
 
