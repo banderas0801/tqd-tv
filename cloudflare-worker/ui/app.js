@@ -18,6 +18,28 @@ let floatingHideTimer = null;
 let latestReleases = { phone: null, tablet: null };
 let activeOemGuideId = "samsung";
 
+function applyTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("bhd_theme", next); } catch (_) {}
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) {
+    btn.textContent = next === "dark" ? "☀️" : "🌙";
+    btn.title = next === "dark" ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", next === "dark" ? "#0b0d12" : "#f2f4f7");
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark");
+}
+
+applyTheme((() => {
+  try { return localStorage.getItem("bhd_theme") || "light"; } catch (_) { return "light"; }
+})());
+
 const OWN_KIOSK_PACKAGES = new Set(["com.tqd.kidsphone", "com.gathin.tabletguard"]);
 
 function getReleaseKeyForDevice(dev) {
@@ -452,10 +474,15 @@ function switchMainTab(tab) {
 
 function renderSubscriptionUi() {
   const pill = document.getElementById("subPill");
+  const subCard = document.getElementById("subscriptionCard");
   const banner = document.getElementById("expiredBanner");
   const accBadge = document.getElementById("accPlanBadge");
   const accDetails = document.getElementById("accPlanDetails");
   if (!currentSub) return;
+
+  const isAdminUser = currentUser && currentUser.role === "admin";
+  if (pill) pill.classList.toggle("hidden", isAdminUser);
+  if (subCard) subCard.classList.toggle("hidden", isAdminUser);
 
   let pillClass = "sub-pill " + currentSub.status;
   let pillText = "";
@@ -2369,7 +2396,7 @@ async function adminGenerateKeys() {
   if (!data || !data.ok) { showToast("⚠️ " + (data && data.error ? data.error : "Lỗi tạo Key")); return; }
   const box = document.getElementById("admGeneratedBox");
   box.classList.remove("hidden");
-  box.innerHTML = "<div style='font-size:12px;font-weight:800;color:#86efac;margin-bottom:6px'>✅ Vừa tạo " + data.keys.length + " Key:</div>";
+  box.innerHTML = "<div style='font-size:12px;font-weight:700;color:var(--ok-text);margin-bottom:6px'>✅ Vừa tạo " + data.keys.length + " Key:</div>";
   data.keys.forEach(k => {
     const r = document.createElement("div");
     r.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:4px";
@@ -2598,7 +2625,7 @@ async function refreshProofs() {
         const meta = document.createElement("div");
         meta.style.cssText = "flex:1;min-width:0";
         const who = document.createElement("div");
-        who.style.cssText = "font-weight:800;color:#ddd6fe";
+        who.style.cssText = "font-weight:700;color:var(--text)";
         who.textContent = (p.childName ? (p.childName + " — ") : "") + (p.title || "Bài tập");
         const sub = document.createElement("div");
         sub.className = "muted";
