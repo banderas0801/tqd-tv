@@ -202,7 +202,8 @@ function getDeviceRemainingSec(dev) {
   if (!dev) return 0;
   const rt = dev.runtime || {};
   if (typeof rt.remainingSec === "number") return Math.max(0, Math.round(rt.remainingSec));
-  return Math.max(0, (Number(dev.dailyLimitMin || 120) - Number(dev.usedTodayMin || 0)) * 60);
+  const fallbackLim = dev.dailyLimitMin != null ? Number(dev.dailyLimitMin) : 120;
+  return Math.max(0, (fallbackLim - Number(dev.usedTodayMin || 0)) * 60);
 }
 
 // MQTT state (for Android TV & legacy Tablet live control)
@@ -646,8 +647,8 @@ function renderActiveDeviceState() {
   const remMinExact = Math.floor(remSec / 60);
   const remMinCeil = remSec > 0 ? Math.max(1, Math.ceil(remSec / 60)) : 0;
   const usedMin = typeof rt.usedActiveMin === "number" ? Number(rt.usedActiveMin) : Number(dev.usedTodayMin || 0);
-  const limitMin = Number(dev.dailyLimitMin || 120);
-  const denomMin = Math.max(1, limitMin, usedMin + remMinCeil);
+  const limitMin = dev.dailyLimitMin != null ? Number(dev.dailyLimitMin) : 120;
+  const denomMin = limitMin > 0 ? Math.max(1, limitMin, usedMin + remMinCeil) : Math.max(1, remMinCeil);
 
   // Update SVG Countdown Ring (r=46 -> C=289.03)
   const ringArc = document.getElementById("timeRingArc");
@@ -668,7 +669,9 @@ function renderActiveDeviceState() {
     }
   }
 
-  document.getElementById("screenTimeText").textContent = "Còn lại: " + fmtDurVi(remSec) + " • Đã dùng: " + usedMin + " / " + limitMin + "p";
+  document.getElementById("screenTimeText").textContent = limitMin === 0
+    ? ("Cấp từng lần (0p/ngày) • Còn lại: " + fmtDurVi(remSec))
+    : ("Còn lại: " + fmtDurVi(remSec) + " • Đã dùng: " + usedMin + " / " + limitMin + "p");
   const pct = Math.min(100, Math.round((remSec * 100) / Math.max(1, denomMin * 60)));
   const bar = document.getElementById("screenTimeBar");
   bar.style.width = pct + "%";
@@ -1049,6 +1052,10 @@ async function adjustRemainingTime(deltaMin) {
   await sendSetRemainingTime(nextMin);
 }
 
+async function grantSessionMinutes(mins) {
+  await sendSetRemainingTime(mins);
+}
+
 async function setExactRemainingTime(forcedMin) {
   const inp = document.getElementById("exactRemainingInput");
   const raw = forcedMin !== undefined ? forcedMin : parseInt(inp ? inp.value : "", 10);
@@ -1162,7 +1169,7 @@ async function quickToggleBlockApp(pkg, label) {
 
   const { data } = await apiFetch("/api/devices/policy", {
     method: "POST",
-    body: { deviceId: dev.deviceId, dailyLimitMin: Number(dev.dailyLimitMin || 120), policy: pol }
+    body: { deviceId: dev.deviceId, dailyLimitMin: dev.dailyLimitMin != null ? Number(dev.dailyLimitMin) : 120, policy: pol }
   });
   if (!data || !data.ok) {
     showToast("⚠️ Không thể cập nhật chặn ứng dụng");
@@ -1267,14 +1274,43 @@ function getAllKnownDeviceApps(dev) {
   return Array.from(map.entries()).map(([pkg, label]) => ({ pkg, label }));
 }
 
+function formatDailyLimitLabel(val) {
+  const n = parseInt(String(val), 10);
+  return (Number.isFinite(n) ? n : 120) === 0 ? "0 phút (Cấp từng lần)" : ((Number.isFinite(n) ? n : 120) + " phút");
+}
+
+function onDailyLimitSliderInput(val) {
+  const n = Math.max(0, parseInt(String(val), 10) || 0);
+  const lbl = document.getElementById("polDailyLimitVal");
+  if (lbl) lbl.textContent = formatDailyLimitLabel(n);
+  const chk = document.getElementById("polPerSessionMode");
+  if (chk) chk.checked = (n === 0);
+}
+
+function onTogglePerSessionMode() {
+  const chk = document.getElementById("polPerSessionMode");
+  const slider = document.getElementById("polDailyLimit");
+  const lbl = document.getElementById("polDailyLimitVal");
+  if (!chk || !slider) return;
+  if (chk.checked) {
+    slider.value = "0";
+    if (lbl) lbl.textContent = formatDailyLimitLabel(0);
+  } else {
+    if ((parseInt(slider.value, 10) || 0) === 0) slider.value = "60";
+    if (lbl) lbl.textContent = formatDailyLimitLabel(slider.value);
+  }
+}
+
 function populatePolicyForm() {
   const dev = getActiveDevice();
   if (!dev) return;
   const pol = dev.policy || {};
   const tools = pol.kidsTools || {};
-  const lim = Number(dev.dailyLimitMin || 120);
+  const lim = dev.dailyLimitMin != null ? Number(dev.dailyLimitMin) : 120;
   document.getElementById("polDailyLimit").value = lim;
-  document.getElementById("polDailyLimitVal").textContent = lim + " phút";
+  document.getElementById("polDailyLimitVal").textContent = formatDailyLimitLabel(lim);
+  const perSessEl = document.getElementById("polPerSessionMode");
+  if (perSessEl) perSessEl.checked = (lim === 0);
   document.getElementById("polWdEnable").checked = !!pol.bedtimeWeekdayEnabled;
   document.getElementById("polWdStart").value = pol.bedtimeWeekdayStart || "21:30";
   document.getElementById("polWdEnd").value = pol.bedtimeWeekdayEnd || "06:30";
@@ -1413,7 +1449,8 @@ async function saveDevicePolicy() {
   const dev = getActiveDevice();
   if (!dev) return;
   hap(18);
-  const dailyLimitMin = parseInt(document.getElementById("polDailyLimit").value || "120", 10);
+  const parsedSlider = parseInt(document.getElementById("polDailyLimit").value, 10);
+  const dailyLimitMin = Number.isFinite(parsedSlider) ? Math.max(0, Math.min(720, parsedSlider)) : 120;
   const strictWhitelist = document.getElementById("polStrictWhitelist").checked;
   const allApps = getAllKnownDeviceApps(dev);
 

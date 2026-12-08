@@ -2108,7 +2108,11 @@ export default {
           const devRow = await db.prepare("SELECT * FROM devices WHERE device_id = ?1 AND owner_user_id = ?2").bind(deviceId, sess.row.id).first();
           if (!devRow) return jsonResp({ ok: false, error: "device_not_found" }, 404);
 
-          const dailyLimitMin = Math.max(10, Math.min(720, parseInt(body.dailyLimitMin ?? devRow.daily_limit_min ?? "120", 10) || 120));
+          const rawLimit = body.dailyLimitMin !== undefined && body.dailyLimitMin !== null
+            ? body.dailyLimitMin
+            : (devRow.daily_limit_min ?? 120);
+          const parsedLimit = parseInt(String(rawLimit), 10);
+          const dailyLimitMin = Number.isFinite(parsedLimit) ? Math.max(0, Math.min(720, parsedLimit)) : 120;
           const mergedPolicy = mergePolicy(devRow.policy_json, body.policy);
 
           await db.prepare(
@@ -2142,7 +2146,7 @@ export default {
             ok: true,
             dayKey,
             usedTodayMin: Number(devRow.used_today_min || 0),
-            dailyLimitMin: Number(devRow.daily_limit_min || 120),
+            dailyLimitMin: Number(devRow.daily_limit_min ?? 120),
             apps: appsRes.results || [],
             weekly: (daysRes.results || []).reverse()
           });

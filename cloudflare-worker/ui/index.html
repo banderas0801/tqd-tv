@@ -226,22 +226,29 @@
             </div>
           </div>
 
-          <!-- Direct Parent Remaining Time Editor -->
+          <!-- Direct Parent Remaining Time & Per-Session Grant -->
           <div class="time-edit-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-              <span style="font-size:12px;font-weight:700;color:var(--accent-text)">⏱️ Chỉnh Thời Gian Còn Lại</span>
-              <span class="muted" style="font-size:11px">Hết giờ tự khóa ngay</span>
+              <span style="font-size:12px;font-weight:700;color:var(--accent-text)">🎁 Cấp 1 Phiên Dùng Ngay (Mở khóa &amp; đếm ngược)</span>
+              <span class="muted" style="font-size:11px">Hết phiên tự khóa</span>
             </div>
-            <div class="delta-row">
+            <div class="grid-5" style="margin-bottom:8px">
+              <button type="button" class="btn primary sm" onclick="grantSessionMinutes(15)">15p</button>
+              <button type="button" class="btn primary sm" onclick="grantSessionMinutes(20)">20p</button>
+              <button type="button" class="btn primary sm" onclick="grantSessionMinutes(30)">30p</button>
+              <button type="button" class="btn primary sm" onclick="grantSessionMinutes(45)">45p</button>
+              <button type="button" class="btn primary sm" onclick="grantSessionMinutes(60)">60p</button>
+            </div>
+            <div class="exact-time-row" style="margin-bottom:8px">
+              <input id="exactRemainingInput" class="inp" type="number" min="0" max="720" placeholder="Nhập số phút tùy ý (1–720)">
+              <button type="button" class="btn ok sm" onclick="setExactRemainingTime()">🎁 Cấp phiên</button>
+              <button type="button" class="btn danger-solid sm" onclick="setExactRemainingTime(0)">⛔ 0p</button>
+            </div>
+            <div class="delta-row" style="margin-bottom:0">
               <button type="button" class="btn danger sm" onclick="adjustRemainingTime(-15)">-15p</button>
               <button type="button" class="btn danger sm" onclick="adjustRemainingTime(-5)">-5p</button>
-              <button type="button" class="btn ok sm" onclick="adjustRemainingTime(5)">+5p</button>
-              <button type="button" class="btn ok sm" onclick="adjustRemainingTime(15)">+15p</button>
-            </div>
-            <div class="exact-time-row">
-              <input id="exactRemainingInput" class="inp" type="number" min="0" max="720" placeholder="Đặt số phút (VD: 15)">
-              <button type="button" class="btn primary sm" onclick="setExactRemainingTime()">✅ Đặt phút</button>
-              <button type="button" class="btn danger-solid sm" onclick="setExactRemainingTime(0)">⛔ 0p</button>
+              <button type="button" class="btn ghost sm" onclick="adjustRemainingTime(5)">+5p</button>
+              <button type="button" class="btn ghost sm" onclick="adjustRemainingTime(15)">+15p</button>
             </div>
           </div>
 
@@ -406,9 +413,13 @@
           <span class="acc-chev">▾</span>
         </summary>
         <div class="acc-body">
+          <div class="switch-row inset-row" style="margin-bottom:10px">
+            <label for="polPerSessionMode" style="font-weight:600;font-size:12.5px">🔒 Chế độ Cấp từng lần (0 phút/ngày — chỉ mở khi Bố Mẹ cấp)</label>
+            <input id="polPerSessionMode" type="checkbox" onchange="onTogglePerSessionMode()">
+          </div>
           <div class="field">
             <label for="polDailyLimit">Hạn mức màn hình mỗi ngày: <b id="polDailyLimitVal" style="color:var(--accent-text)">120 phút</b></label>
-            <input id="polDailyLimit" class="vol-slider" type="range" min="15" max="360" step="15" value="120" oninput="document.getElementById('polDailyLimitVal').textContent=this.value+' phút'">
+            <input id="polDailyLimit" class="vol-slider" type="range" min="0" max="360" step="15" value="120" oninput="onDailyLimitSliderInput(this.value)">
           </div>
 
           <div class="switch-row">

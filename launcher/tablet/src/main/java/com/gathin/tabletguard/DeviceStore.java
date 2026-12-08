@@ -180,7 +180,7 @@ public final class DeviceStore {
     public void setSubscriptionActive(boolean active) { sp.edit().putBoolean("sub_active", active).apply(); }
 
     public int getDailyLimitMin() { return sp.getInt("daily_limit_min", 120); }
-    public void setDailyLimitMin(int m) { sp.edit().putInt("daily_limit_min", Math.max(10, m)).apply(); }
+    public void setDailyLimitMin(int m) { sp.edit().putInt("daily_limit_min", Math.max(0, m)).apply(); }
 
     public int getBonusTodayMin() {
         resetDailyIfNeeded();
