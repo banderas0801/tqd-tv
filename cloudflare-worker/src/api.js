@@ -1661,7 +1661,7 @@ export default {
             updateStatus: String(body.updateStatus ?? prevRuntime.updateStatus ?? "").slice(0, 80),
             bonusTodayMin: typeof body.bonusTodayMin === "number" ? body.bonusTodayMin : Number(prevRuntime.bonusTodayMin || 0),
             parentMode: typeof body.parentMode === "boolean" ? body.parentMode : !!prevRuntime.parentMode,
-            installedApps: Array.isArray(body.installedApps) ? body.installedApps.slice(0, 80) : (prevRuntime.installedApps || []),
+            installedApps: Array.isArray(body.installedApps) ? body.installedApps.slice(0, 300) : (prevRuntime.installedApps || []),
             ...(nextKioskHealth ? { kioskHealth: nextKioskHealth } : {}),
             ...(lastTamperAlertAt > 0 ? { lastTamperAlertAt, lastTamperAlertCount } : {}),
             syncedAt: now
