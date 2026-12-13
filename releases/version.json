@@ -6,7 +6,7 @@
     "sha256": "109303286999db8c153c6fb3211a41b05c774cc456383d8b908a1d38b5e9ae1a",
     "apkUrl": "https://tv.tqd.me/phone.apk?v=10",
     "releaseNotes": "Màn hình Trẻ em Tự Giác v4.0: Lock+Earn Hub, Toán & Trắc nghiệm Lớp 3, Chụp ảnh bài tập gửi Bố Mẹ (duyệt Web & Telegram) & Call-Aware Kiosk",
-    "builtAt": 1797127762713
+    "builtAt": 1797128608585
   },
   "tablet": {
     "versionCode": 9,
@@ -15,6 +15,6 @@
     "sha256": "acab805fe689e6439ab1619b91dc712fab27691c38e4550a7bafb5b3164896f7",
     "apkUrl": "https://tv.tqd.me/tablet.apk?v=9",
     "releaseNotes": "Thêm lá chắn che tức thì FireLauncher trong 5 giây stopAppSwitches khi bấm nút Home, tự quay về Màn hình Trẻ em sau OTA & tối ưu Kiosk Fire OS 7",
-    "builtAt": 1797127762719
+    "builtAt": 1797128608588
   }
 }

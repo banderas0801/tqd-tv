@@ -1366,7 +1366,11 @@ function presetPolicyApps(mode) {
   policyDraftAllowed = new Set();
   policyDraftBlocked = new Set();
 
-  if (mode === "all") {
+  if (mode === "none") {
+    document.getElementById("polStrictWhitelist").checked = true;
+    all.forEach(a => policyDraftBlocked.add(a.pkg));
+    showToast("🧹 Đã bỏ chọn tất cả — hãy tìm & tích app muốn mở (VD: Zalo) rồi bấm Lưu!");
+  } else if (mode === "all") {
     document.getElementById("polStrictWhitelist").checked = false;
     all.forEach(a => policyDraftAllowed.add(a.pkg));
     showToast("✅ Đã chọn cho phép tất cả ứng dụng");
